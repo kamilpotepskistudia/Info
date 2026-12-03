@@ -47,14 +47,14 @@ namespace InfoInfo.Controllers
         [Authorize(Roles = "admin")]
         public IActionResult Create()
         {
-            return View(new Category { Active = true, Display = true });
+            return View(new Category());
         }
 
         // POST: Categories/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "admin")]
-        public async Task<IActionResult> Create([Bind("CategoryId,Name,Description,Icon,Active,Display")] Category category)
+        public async Task<IActionResult> Create([Bind("Name,Description,Icon,Active,Display")] Category category)
         {
             if (!ModelState.IsValid)
             {

@@ -24,10 +24,10 @@ namespace InfoInfo.Models
         public string Icon { get; set; } = string.Empty;
 
         [Display(Name = "Czy aktywna?")]
-        public bool Active { get; set; }
+        public bool Active { get; set; } = true;
 
         [Display(Name = "Czy wyświetlana?")]
-        public bool Display { get; set; }
+        public bool Display { get; set; } = true;
 
         // Teksty należące do kategorii
         public ICollection<Text> Texts { get; set; } = new List<Text>();
