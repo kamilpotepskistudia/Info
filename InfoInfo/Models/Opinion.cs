@@ -20,19 +20,19 @@ namespace InfoInfo.Models
         [DisplayFormat(
             DataFormatString = "{0:dd.MM.yyyy HH:mm}",
             ApplyFormatInEditMode = true)]
-        public DateTime AddedDate { get; set; } = DateTime.Now;
+        public DateTime AddedDate { get; set; } = DateTime.UtcNow;
 
-        // Ocena nie jest wymagana – autor tekstu może komentować,
-        // ale nie może oceniać własnego tekstu (Moduł 6).
         [Display(Name = "Ocena tekstu:")]
-        [Range(0, 5, ErrorMessage = "Proszę wybrać ocenę od 0 do 5.")]
+        [Range(0, 5, ErrorMessage = "Proszę wybrać ocenę od 0 do 5")]
         public Rating? Rating { get; set; }
 
         // Komentowany tekst – relacja wymagana (klucz obcy TextId)
         [Display(Name = "Komentowany tekst:")]
         public int TextId { get; set; }
 
-        [Display(Name = "Tytuł tekstu:")]
+        // W dokumencie: public Text Text { get; set; } = null!;
+        // Typ dopuszczający null jest konieczny, bo w .NET 8 właściwość nie-nullowalna
+        // jest automatycznie wymagana i formularz dodawania opinii nie przechodziłby walidacji.
         public Text? Text { get; set; }
 
         // Autor komentarza – relacja opcjonalna

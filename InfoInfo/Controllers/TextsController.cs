@@ -21,10 +21,15 @@ namespace InfoInfo.Controllers
             _hostEnvironment = environment;
         }
 
-        // GET: Texts – lista tekstów dla internautów (stronicowanie, filtry, wyszukiwarka)
+        // GET: Texts
         public async Task<IActionResult> Index(string Fraza, string Autor, int? Kategoria, string Klucz, int PageNumber = 1)
         {
-            var SelectedTexts = _context.Texts
+            TextIndexViewModel textIndexViewModel = new()
+            {
+                TextList = new()
+            };
+
+            var SelectedTexts = _context.Texts?
                 .Include(t => t.Category)
                 .Include(t => t.Author)
                 .Where(t => t.Active == true)
@@ -32,61 +37,46 @@ namespace InfoInfo.Controllers
 
             if (Kategoria != null)
             {
-                SelectedTexts = (IOrderedQueryable<Text>)SelectedTexts
-                    .Where(r => r.CategoryId == Kategoria);
+                SelectedTexts = (IOrderedQueryable<Text>)SelectedTexts.Where(r => r.Category.CategoryId == Kategoria);
             }
             if (!String.IsNullOrEmpty(Autor))
             {
-                SelectedTexts = (IOrderedQueryable<Text>)SelectedTexts
-                    .Where(r => r.UserId == Autor);
+                SelectedTexts = (IOrderedQueryable<Text>)SelectedTexts.Where(r => r.Author.Id == Autor);
             }
             if (!String.IsNullOrEmpty(Fraza))
             {
-                SelectedTexts = (IOrderedQueryable<Text>)SelectedTexts
-                    .Where(r => r.Content.Contains(Fraza));
+                SelectedTexts = (IOrderedQueryable<Text>)SelectedTexts.Where(r => r.Content.Contains(Fraza));
             }
             if (!String.IsNullOrEmpty(Klucz))
             {
-                SelectedTexts = (IOrderedQueryable<Text>)SelectedTexts
-                    .Where(r => r.Keywords.Contains(Klucz));
+                SelectedTexts = (IOrderedQueryable<Text>)SelectedTexts.Where(r => r.Keywords.Contains(Klucz));
             }
 
-            if (PageNumber < 1)
-            {
-                PageNumber = 1;
-            }
+            textIndexViewModel.TextList.TextCount = SelectedTexts.Count();
 
-            TextIndexViewModel textIndexViewModel = new()
-            {
-                TextList = new()
-            };
-
-            textIndexViewModel.TextList.TextCount = await SelectedTexts.CountAsync();
             textIndexViewModel.TextList.PageNumber = PageNumber;
+
             textIndexViewModel.TextList.Author = Autor;
             textIndexViewModel.TextList.Phrase = Fraza;
             textIndexViewModel.TextList.Category = Kategoria;
             textIndexViewModel.TextList.Keyword = Klucz;
 
             textIndexViewModel.Texts = await SelectedTexts
-                .Skip((PageNumber - 1) * textIndexViewModel.TextList.PageSize)
-                .Take(textIndexViewModel.TextList.PageSize)
-                .ToListAsync();
+                    .Skip((PageNumber - 1) * textIndexViewModel.TextList.PageSize)
+                    .Take(textIndexViewModel.TextList.PageSize)
+                    .ToListAsync();
 
-            // Dane do list rozwijalnych wyszukiwarki
             ViewData["Category"] = new SelectList(_context.Categories
                 .Where(c => c.Active == true)
                 .OrderBy(c => c.Name),
                 "CategoryId", "Name", Kategoria);
 
-            // Autorzy, którzy opublikowali jakieś teksty (bez powtórzeń)
-            ViewData["Author"] = new SelectList(await _context.Users
-                .Where(u => u.Texts.Any(t => t.Active))
-                .OrderBy(u => u.LastName)
-                .ToListAsync(),
+            ViewData["Author"] = new SelectList(_context.Texts
+                .Include(u => u.Author)
+                .Select(u => u.Author)
+                .Distinct(),
                 "Id", "FullName", Autor);
 
-            // Lista niepowtarzających się słów kluczowych (Dla zainteresowanych)
             var tags = _context.Texts
                 .AsEnumerable()
                 .Where(t => !string.IsNullOrEmpty(t.Keywords))
@@ -95,24 +85,21 @@ namespace InfoInfo.Controllers
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(k => k)
                 .ToList();
+
             ViewData["Keyword"] = tags;
 
             return View(textIndexViewModel);
         }
 
-        // GET: Texts/List – tabela tekstów dla administratora
+        // GET: Texts List
         [Authorize(Roles = "admin")]
         public async Task<IActionResult> List()
         {
-            var texts = _context.Texts
-                .Include(t => t.Category)
-                .Include(t => t.Author)
-                .OrderByDescending(t => t.AddedDate)
-                .AsNoTracking();
-            return View(await texts.ToListAsync());
+            var applicationDbContext = _context.Texts.Include(t => t.Author).Include(t => t.Category);
+            return View(await applicationDbContext.ToListAsync());
         }
 
-        // GET: Texts/Details/5 – pojedynczy tekst z opiniami
+        // GET: Texts/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -124,7 +111,7 @@ namespace InfoInfo.Controllers
                 .Include(t => t.Category)
                 .Include(t => t.Author)
                 .Include(t => t.Opinions)
-                    .ThenInclude(c => c.Author)
+                .ThenInclude(c => c.Author)
                 .Where(t => t.Active == true && t.TextId == id)
                 .FirstOrDefaultAsync();
 
@@ -147,12 +134,11 @@ namespace InfoInfo.Controllers
             };
 
             textWithOpinions.RatingsCount = textWithOpinions.CommentsCount > 0
-                ? selectedText.Opinions.Count(x => x.Rating != null && x.Rating != Rating.Unrated) : 0;
+                ? selectedText.Opinions.Count(x => x.Rating != null) : 0;
 
             textWithOpinions.AverageRating = textWithOpinions.RatingsCount > 0
-                ? (float)selectedText.Opinions
-                    .Where(x => x.Rating != null && x.Rating != Rating.Unrated)
-                    .Average(x => (int)x.Rating!) : 0f;
+            ? (float)selectedText.Opinions.Where(x => x.Rating != null).Average(x => (int)x.Rating)
+            : 0f;
 
             textWithOpinions.Description = Variety.Phrase("komentarz", "komentarze", "komentarzy",
                 textWithOpinions.CommentsCount);
@@ -164,14 +150,14 @@ namespace InfoInfo.Controllers
         [Authorize(Roles = "admin, author")]
         public IActionResult Create()
         {
-            ViewData["CategoryId"] = new SelectList(_context.Categories.Where(c => c.Active), "CategoryId", "Name");
-            return View(new Text());
+            ViewData["CategoryId"] = new SelectList(_context.Categories, "CategoryId", "Name");
+            return View();
         }
 
         // POST: Texts/Create
+        [Authorize(Roles = "admin, author")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "admin, author")]
         public async Task<IActionResult> Create([Bind("TextId,Title,Summary,Keywords,Content,Active,CategoryId")] Text text, IFormFile? picture)
         {
             if (ModelState.IsValid)
@@ -182,7 +168,7 @@ namespace InfoInfo.Controllers
                     if (!allowedTypes.Contains(picture.ContentType))
                     {
                         ModelState.AddModelError("Graphic", "Niedozwolony typ pliku");
-                        ViewData["CategoryId"] = new SelectList(_context.Categories.Where(c => c.Active), "CategoryId", "Name", text.CategoryId);
+                        ViewData["CategoryId"] = new SelectList(_context.Categories, "CategoryId", "Name", text.CategoryId);
                         return View(text);
                     }
                     else
@@ -195,28 +181,27 @@ namespace InfoInfo.Controllers
                         }
                         else
                         {
-                            ModelState.AddModelError("Graphic", fileSendResult.Error ?? "Błąd przesyłania pliku.");
-                            ViewData["CategoryId"] = new SelectList(_context.Categories.Where(c => c.Active), "CategoryId", "Name", text.CategoryId);
+                            ModelState.AddModelError("Graphic", fileSendResult.Error);
+                            ViewData["CategoryId"] = new SelectList(_context.Categories, "CategoryId", "Name", text.CategoryId);
                             return View(text);
                         }
                     }
                 }
-
                 text.UserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
                 text.AddedDate = DateTime.Now;
                 _context.Add(text);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["CategoryId"] = new SelectList(_context.Categories.Where(c => c.Active), "CategoryId", "Name", text.CategoryId);
+            ViewData["CategoryId"] = new SelectList(_context.Categories, "CategoryId", "Name", text.CategoryId);
             return View(text);
         }
 
-        // GET: Texts/Edit/5 – tylko autor tekstu lub administrator
+        // GET: Texts/Edit/5
         [Authorize(Roles = "admin, author")]
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
+            if (id == null || _context.Texts == null)
             {
                 return NotFound();
             }
@@ -240,35 +225,20 @@ namespace InfoInfo.Controllers
         }
 
         // POST: Texts/Edit/5
+        [Authorize(Roles = "admin, author")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "admin, author")]
-        public async Task<IActionResult> Edit(int textid, [Bind("TextId,Title,Summary,Keywords,Content,Graphic,Active,CategoryId")] Text text, IFormFile? picture)
+        public async Task<IActionResult> Edit(int textid, [Bind("TextId,Title,Summary,Keywords,Content,Graphic,Active,AddedDate,CategoryId,UserId")] Text text, IFormFile? picture)
         {
             if (textid != text.TextId)
             {
                 return NotFound();
             }
 
-            // Dane autora i data dodania pobierane są z bazy – nie z formularza
-            var original = await _context.Texts.AsNoTracking()
-                .Where(t => t.TextId == textid)
-                .Select(t => new { t.UserId, t.AddedDate })
-                .FirstOrDefaultAsync();
-            if (original == null)
-            {
-                return NotFound();
-            }
-            if (string.Compare(User.FindFirstValue(ClaimTypes.NameIdentifier), original.UserId) != 0 && !User.IsInRole("admin"))
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            text.UserId = original.UserId;
-            text.AddedDate = original.AddedDate;
-
             if (ModelState.IsValid)
             {
-                // zapisanie obrazka i przeskalowanej kopii
+
+                //zapisanie obrazka i przeskalowanej kopii
                 if (picture != null && picture.Length > 0)
                 {
                     ImageFileUpload imageFileResult = new(_hostEnvironment);
@@ -302,7 +272,7 @@ namespace InfoInfo.Controllers
                         throw;
                     }
                 }
-                return RedirectToAction(nameof(Details), new { id = text.TextId });
+                return RedirectToAction(nameof(Index));
             }
             ViewData["CategoryId"] = new SelectList(_context.Categories, "CategoryId", "Name", text.CategoryId);
             ViewData["Author"] = text.UserId;
@@ -319,9 +289,8 @@ namespace InfoInfo.Controllers
             }
 
             var text = await _context.Texts
-                .Include(t => t.Category)
                 .Include(t => t.Author)
-                .AsNoTracking()
+                .Include(t => t.Category)
                 .FirstOrDefaultAsync(m => m.TextId == id);
             if (text == null)
             {
@@ -332,18 +301,19 @@ namespace InfoInfo.Controllers
         }
 
         // POST: Texts/Delete/5
+        [Authorize(Roles = "admin")]
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "admin")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var text = await _context.Texts.FindAsync(id);
             if (text != null)
             {
                 _context.Texts.Remove(text);
-                await _context.SaveChangesAsync();
             }
-            return RedirectToAction(nameof(List));
+
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
         }
 
         private bool TextExists(int id)

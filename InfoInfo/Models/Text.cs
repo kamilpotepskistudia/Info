@@ -19,7 +19,6 @@ namespace InfoInfo.Models
         [DataType(DataType.MultilineText)]
         public string Summary { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Podaj co najmniej jedno słowo kluczowe.")]
         [Display(Name = "Słowa kluczowe:")]
         [StringLength(255,
             ErrorMessage = "Słowa kluczowe nie mogą być dłuższe niż 255 znaków.")]
@@ -41,20 +40,18 @@ namespace InfoInfo.Models
         [Display(Name = "Data dodania:")]
         [DataType(DataType.Date)]
         [DisplayFormat(DataFormatString = "{0:dd.MM.yyyy}")]
-        public DateTime AddedDate { get; set; } = DateTime.Now;
+        public DateTime AddedDate { get; set; } = DateTime.UtcNow;
 
         // Kategoria tekstu – relacja wymagana
         [Display(Name = "Kategoria tekstu:")]
         public int CategoryId { get; set; }
 
-        [Display(Name = "Kategoria:")]
         public Category? Category { get; set; }
 
         // Autor tekstu – relacja opcjonalna
         [Display(Name = "Autor tekstu:")]
         public string? UserId { get; set; }
 
-        [Display(Name = "Autor:")]
         public AppUser? Author { get; set; }
 
         // Opinie i komentarze dotyczące tekstu

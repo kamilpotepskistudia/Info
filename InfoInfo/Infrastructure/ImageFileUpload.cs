@@ -3,7 +3,6 @@ using LazZiya.ImageResize;
 
 namespace InfoInfo.Infrastructure
 {
-    // Przesyłanie pliku graficznego na serwer i tworzenie miniatury
     public class ImageFileUpload
     {
         private readonly IWebHostEnvironment hostingEnvironment;
@@ -31,7 +30,6 @@ namespace InfoInfo.Infrastructure
                 result.Name = Guid.NewGuid().ToString() + extension;
                 var mainUploadPath = Path.Combine(hostingEnvironment.WebRootPath, destination);
                 var miniUploadPath = Path.Combine(mainUploadPath, "mini");
-                Directory.CreateDirectory(miniUploadPath);
 
                 // Pełne nazwy plików
                 var mainFilePath = Path.Combine(mainUploadPath, result.Name);
@@ -65,7 +63,7 @@ namespace InfoInfo.Infrastructure
         {
             return extension.ToLower() switch
             {
-                ".jpg" or ".jpeg" or ".png" or ".gif" or ".webp" => true,
+                ".jpg" or ".png" or ".gif" or ".webp" => true,
                 _ => false,
             };
         }

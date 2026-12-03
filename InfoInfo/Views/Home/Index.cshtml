@@ -13,9 +13,9 @@
         {
             foreach (var item in Model.DisplayCategories)
             {
-                <div class="col-md-6 col-lg-4 my-3">
-                    <a class="text-primary" asp-controller="Texts" asp-action="Index" asp-route-Kategoria="@item.CategoryId" aria-label="Teksty z kategorii @item.Name">
-                        <i class="bi-@item.Icon" style="font-size: 4rem;" aria-hidden="true"></i>
+                <div class="col-md-6 col-lg-4">
+                    <a class="text-primary" asp-controller="Texts" asp-action="Index" asp-route-Kategoria="@item.CategoryId">
+                        <i class="bi-@item.Icon" style="font-size: 4em"></i>
                     </a>
                     <h3 class="fs-2">@item.Name</h3>
                     <p>@item.Description</p>
@@ -30,12 +30,9 @@
         <div id="carousel-autorzy" class="carousel carousel-dark slide" data-bs-ride="carousel">
             <div class="carousel-indicators">
                 <button type="button" data-bs-target="#carousel-autorzy" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Autor 1"></button>
-                @if (Model.Authors != null)
+                @for (int i = 1; i <= Model.Authors.Count(); i++)
                 {
-                    for (int i = 1; i <= Model.Authors.Count(); i++)
-                    {
-                        <button type="button" data-bs-target="#carousel-autorzy" data-bs-slide-to="@i" aria-label="Autor @(i + 1)"></button>
-                    }
+                    <button type="button" data-bs-target="#carousel-autorzy" data-bs-slide-to="@i" aria-label="Autor @i"></button>
                 }
             </div>
             <div class="carousel-inner">
@@ -43,10 +40,10 @@
                     <!-- zmiany w celu uzyskania responsywności -->
                     <div class="row">
                         <div class="col-lg-4">
-                            <img src="~/photo/mini/autorzy.jpg" alt="autorzy tekstów" class="rounded-circle mx-auto d-block" width="250" />
+                            <img src="~/photo/autorzy.jpg" alt="autorzy tekstów" class="rounded-circle mx-auto d-block" width="250" />
                         </div>
                         <div class="col-lg-8">
-                            <h3 class="fw-bolder text-success fs-2">Twórcy portalu</h3>
+                            <h3 class="fw-bold text-success fs-2">Twórcy portalu</h3>
                             <p class="fs-5 py-3">
                                 Z portalem współpracują uznani programiści oraz studenci, którzy chcą rozwijać swoje
                                 umiejętności i zdobywać doświadczenie praktyczne. Dołącz do naszego zespołu! Zarejestruj się już dziś.
@@ -54,23 +51,20 @@
                         </div>
                     </div>
                 </div>
-                @if (Model.Authors != null)
+                @foreach (var item in Model.Authors)
                 {
-                    foreach (var item in Model.Authors)
-                    {
-                        <div class="carousel-item">
-                            <div class="row">
-                                <div class="col-lg-4">
-                                    <img src="@Url.Content(item.Photo == null ? "~/photo/mini/user.png" : "~/photo/mini/" + item.Photo)"
-                                         alt="@item.FullName" class="rounded-circle mx-auto d-block" width="250" />
-                                </div>
-                                <div class="col-lg-8">
-                                    <h3 class="fw-bolder text-success fs-2">@item.FirstName</h3>
-                                    <p class="fs-5 py-3">@item.Information</p>
-                                </div>
+                    <div class="carousel-item">
+                        <div class="row">
+                            <div class="col-lg-4">
+                                <img src="@Url.Content(item.Photo == null ? "~/photo/mini/user.png" : "~/photo/mini/" + item.Photo)"
+                                     alt="@item.FullName" class="rounded-circle mx-auto d-block" width="250" />
+                            </div>
+                            <div class="col-lg-8">
+                                <h3 class="fw-bolder text-success fs-2">@item.FirstName</h3>
+                                <p class="fs-5 py-3">@item.Information</p>
                             </div>
                         </div>
-                    }
+                    </div>
                 }
             </div> <!-- carousel-inner -->
         </div> <!-- carousel -->
@@ -86,15 +80,14 @@
                 <img src="~/graphic/ikona.png" width="120" alt="InfoInfo" class="rounded-circle" />
             </div>
             <div class="my-3 pt-3 col-6 col-md-12">
-                <p class="text-light"><i class="bi-geo-fill" aria-hidden="true"></i> Płock, al. Kilińskiego 12</p>
-                <p class="text-light"><i class="bi-telephone-fill" aria-hidden="true"></i> +48 24 366 41 00</p>
-                <p class="text-light"><i class="bi-envelope-fill" aria-hidden="true"></i> infoinfo@@wlodkowic.pl</p>
+                <p class="text-light"><i class="bi-geo-fill"></i> Płock, al. Kilińskiego 12</p>
+                <p class="text-light"><i class="bi-telephone-fill"></i> +48 24 366 41 00</p>
+                <p class="text-light"><i class="bi-envelope-fill"></i> infoinfo@@wlodkowic.pl</p>
             </div>
         </div>
     </section>
     <section class="col-md-8">
-        <iframe title="Mapa – Szkoła Wyższa im. Pawła Włodkowica w Płocku"
-                src="https://www.google.com/maps?q=Szko%C5%82a+Wy%C5%BCsza+im.+Paw%C5%82a+W%C5%82odkowica,+al.+Kili%C5%84skiego+12,+P%C5%82ock&output=embed"
-                style="border:0; width: 100%; height: 350px;" allowfullscreen loading="lazy"></iframe>
+        <iframe src="https://www.google.com/maps?q=Szko%C5%82a+Wy%C5%BCsza+im.+Paw%C5%82a+W%C5%82odkowica,+al.+Kili%C5%84skiego+12,+P%C5%82ock&output=embed"
+                frameborder="0" style="border:0; width: 100%; height: 350px;" allowfullscreen></iframe>
     </section>
 </div>

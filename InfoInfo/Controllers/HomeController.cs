@@ -18,22 +18,15 @@ namespace InfoInfo.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index()
+        public IActionResult Index()
         {
             HomeDataVM homeData = new();
-
-            // Aktywne kategorie przeznaczone do wyświetlania na stronie głównej
-            homeData.DisplayCategories = await _context.Categories
-                .Where(c => c.Active == true && c.Display == true)
-                .AsNoTracking()
-                .ToListAsync();
-
-            // Autorzy tekstów (bez powtórzeń)
-            homeData.Authors = await _context.Users
-                .Where(u => u.Texts.Any())
-                .AsNoTracking()
-                .ToListAsync();
-
+            homeData.DisplayCategories = _context.Categories?
+                .Where(c => c.Active == true && c.Display == true);
+            homeData.Authors = (IEnumerable<AppUser>?)_context.Texts
+                .Include(a => a.Author)
+                .Select(a => a.Author)
+                .Distinct();
             return View(homeData);
         }
 

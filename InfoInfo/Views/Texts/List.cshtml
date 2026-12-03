@@ -16,6 +16,9 @@
                 @Html.DisplayNameFor(model => model.Summary)
             </th>
             <th>
+                @Html.DisplayNameFor(model => model.Keywords)
+            </th>
+            <th>
                 @Html.DisplayNameFor(model => model.Content)
             </th>
             <th>
@@ -46,6 +49,9 @@
                 @Html.DisplayFor(modelItem => item.Summary)
             </td>
             <td>
+                @Html.DisplayFor(modelItem => item.Keywords)
+            </td>
+            <td>
                 @if (item.Content.Length <= 75)
                 {
                     @Html.DisplayFor(modelItem => item.Content)
@@ -56,8 +62,7 @@
                 }
             </td>
             <td>
-                <img src="@Url.Content(String.IsNullOrEmpty(item.Graphic) ? "~/img/mini/brak.jpg" : "~/img/mini/" + item.Graphic)"
-                     width="150" alt="@item.Category?.Name" />
+                <img src="@Url.Content(String.IsNullOrEmpty(item.Graphic) ? "~/img/mini/brak.jpg" : "~/img/mini/"+item.Graphic)" width="150" alt="@item.Category.Name" />
             </td>
             <td>
                 @(item.Active == true ? "Tak" : "Nie")
@@ -66,12 +71,12 @@
                 @Html.DisplayFor(modelItem => item.AddedDate)
             </td>
             <td>
-                @Html.DisplayFor(modelItem => item.Category!.Name)
+                @Html.DisplayFor(modelItem => item.Category.Name)
             </td>
             <td>
-                @Html.DisplayFor(modelItem => item.Author!.FullName)
+                @Html.DisplayFor(modelItem => item.Author.FullName)
             </td>
-            <td class="text-nowrap">
+            <td>
                 <a class="btn btn-outline-primary rounded-circle my-1" title="Szczegóły" asp-action="Details" asp-route-id="@item.TextId"><i class="bi-eye" aria-label="Treść tekstu"></i></a>
                 <a class="btn btn-outline-info rounded-circle my-1" title="Opinie" asp-controller="Opinions" asp-action="Index" asp-route-id="@item.TextId"><i class="bi-chat-left-text" aria-label="Opinie o tekście"></i></a>
                 <a class="btn btn-outline-warning rounded-circle my-1" title="Edycja" asp-action="Edit" asp-route-id="@item.TextId"><i class="bi-pen-fill" aria-label="Edycja tekstu"></i></a>
@@ -98,7 +103,7 @@
 @section Scripts {
     <script src="https://cdn.datatables.net/v/bs5/dt-2.1.8/datatables.min.js"></script>
     <script>
-        $(document).ready(function () {
+        $(document).ready(function() {
             $('#teksty').DataTable({
                 language: {
                     "decimal": "",
@@ -128,19 +133,18 @@
                     this.api().columns().every(function () {
                         var column = this;
                         var header = $(column.header()).text().trim();
-                        // Pomijanie kolumny z grafiką i kolumny z przyciskami
-                        if (header === 'Grafika do tekstu:' || header === '') {
+                        if (header === 'Grafika do tekstu:') {
                             return;
                         }
-                        // Standardowe pole tekstowe dla pozostałych kolumn
+
                         var select = $('<input type="text" class="form-control"/>')
-                            .attr('placeholder', header)
-                            .appendTo($(column.footer()).empty())
-                            .on('keyup change clear', function () {
-                                if (column.search() !== this.value) {
-                                    column.search(this.value).draw();
-                                }
-                            });
+                        .attr('placeholder', header)
+                        .appendTo($(column.footer()).empty())
+                        .on('keyup change clear', function () {
+                            if (column.search() !== this.value) {
+                                column.search(this.value).draw();
+                            }
+                        });
                     });
                 }
             });

@@ -11,11 +11,11 @@
         <section>
             <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
                 <h2 class="oswald text-primary">Rejestracja</h2>
-                <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
                 <div class="input-group mt-3">
                     <span class="input-group-text login_icon">
-                        <i class="bi-person-fill" aria-hidden="true"></i>
+                        <i class="bi bi-person-fill"></i>
                     </span>
                     <div class="form-floating">
                         <input asp-for="Input.FirstName" class="form-control" autocomplete="given-name" aria-required="true" placeholder="Imię użytkownika" />
@@ -26,10 +26,10 @@
 
                 <div class="input-group mt-3">
                     <span class="input-group-text login_icon">
-                        <i class="bi-envelope-at-fill" aria-hidden="true"></i>
+                        <i class="bi bi-envelope-at-fill"></i>
                     </span>
                     <div class="form-floating">
-                        <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="Nazwa logowania (e-mail)" />
+                        <input asp-for="Input.Email" class="form-control" autocomplete="mail" aria-required="true" placeholder="Nazwa logowania (e-mail)" />
                         <label asp-for="Input.Email" class="form-label"></label>
                     </div>
                 </div>
@@ -37,10 +37,10 @@
 
                 <div class="input-group mt-3">
                     <span class="input-group-text login_icon">
-                        <i class="bi-shield-lock-fill" aria-hidden="true"></i>
+                        <i class="bi bi-shield-lock-fill"></i>
                     </span>
                     <div class="form-floating">
-                        <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="Hasło" />
+                        <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="Hasło" />
                         <label asp-for="Input.Password" class="form-label"></label>
                     </div>
                 </div>
@@ -48,10 +48,10 @@
 
                 <div class="input-group mt-3">
                     <span class="input-group-text login_icon">
-                        <i class="bi-key-fill" aria-hidden="true"></i>
+                        <i class="bi bi-key-fill"></i>
                     </span>
                     <div class="form-floating">
-                        <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="Powtórz hasło" />
+                        <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="current-password" aria-required="true" placeholder="Powtórz hasło" />
                         <label asp-for="Input.ConfirmPassword" class="form-label"></label>
                     </div>
                 </div>

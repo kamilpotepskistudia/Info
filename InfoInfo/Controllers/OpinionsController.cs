@@ -16,25 +16,19 @@ namespace InfoInfo.Controllers
             _context = context;
         }
 
-        // GET: Opinions lub Opinions/Index/5 (opinie wybranego tekstu)
+        // GET: Opinions
         [Authorize(Roles = "admin")]
         public async Task<IActionResult> Index(int? id)
         {
             if (id == null)
             {
-                var allOpinions = _context.Opinions
-                    .Include(o => o.Author)
-                    .Include(o => o.Text)
-                    .AsNoTracking();
+                var allOpinions = _context.Opinions.Include(o => o.Author).Include(o => o.Text);
                 return View(await allOpinions.ToListAsync());
             }
             else
             {
-                var filteredOpinions = _context.Opinions
-                    .Include(o => o.Author)
-                    .Include(o => o.Text)
-                    .Where(o => o.TextId == id)
-                    .AsNoTracking();
+                var filteredOpinions = _context.Opinions.Include(o => o.Author).Include(o => o.Text).
+                    Where(o => o.TextId == id);
                 return View(await filteredOpinions.ToListAsync());
             }
         }
@@ -51,7 +45,6 @@ namespace InfoInfo.Controllers
             var opinion = await _context.Opinions
                 .Include(o => o.Author)
                 .Include(o => o.Text)
-                .AsNoTracking()
                 .FirstOrDefaultAsync(m => m.OpinionId == id);
             if (opinion == null)
             {
@@ -61,7 +54,7 @@ namespace InfoInfo.Controllers
             return View(opinion);
         }
 
-        // GET: Opinions/Create/5 – dodawanie opinii do tekstu o podanym id
+        // GET: Opinions/Create
         [Authorize]
         public IActionResult Create(int? id)
         {
@@ -69,7 +62,6 @@ namespace InfoInfo.Controllers
             {
                 return NotFound();
             }
-
             Text? text = _context.Texts.Find(id);
             if (text == null)
             {
@@ -78,59 +70,48 @@ namespace InfoInfo.Controllers
 
             var opinion = new Opinion
             {
-                TextId = text.TextId,
                 UserId = User.FindFirstValue(ClaimTypes.NameIdentifier),
-                Text = text
+                TextId = text.TextId
             };
 
             ViewData["TextTitle"] = text.Title;
+
             return View(opinion);
         }
 
         // POST: Opinions/Create
+        [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize]
-        public async Task<IActionResult> Create([Bind("OpinionId,Comment,Rating,TextId")] Opinion opinion)
+        public async Task<IActionResult> Create([Bind("OpinionId,Comment,Rating,TextId,UserId")] Opinion opinion)
         {
-            opinion.UserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            opinion.AddedDate = DateTime.Now;
-            await RemoveOwnRatingAsync(opinion);
-
             if (ModelState.IsValid)
             {
+                opinion.AddedDate = DateTime.Now;
                 _context.Add(opinion);
                 await _context.SaveChangesAsync();
                 return RedirectToAction("Details", "Texts", new { id = opinion.TextId }, "comments");
             }
-
-            opinion.Text = await _context.Texts.FindAsync(opinion.TextId);
+            opinion.UserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             ViewData["TextTitle"] = opinion.Text?.Title;
             return View(opinion);
         }
 
-        // POST: Opinions/CreatePartial – opinia dodawana w oknie modalnym
+        // POST: Opinions/CreatePartial
+        [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize]
-        public async Task<IActionResult> CreatePartial([Bind("OpinionId,Comment,Rating,TextId")] Opinion opinion)
+        public async Task<IActionResult> CreatePartial([Bind("OpinionId,Comment,Rating,TextId,UserId")] Opinion opinion)
         {
-            opinion.UserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            opinion.AddedDate = DateTime.Now;
-            await RemoveOwnRatingAsync(opinion);
-
             if (ModelState.IsValid)
             {
+                opinion.AddedDate = DateTime.Now;
                 _context.Add(opinion);
                 await _context.SaveChangesAsync();
+                return RedirectToAction("Details", "Texts", new { id = opinion.TextId }, "comments");
             }
-            else
-            {
-                TempData["OpinionError"] = string.Join(" ", ModelState.Values
-                    .SelectMany(v => v.Errors)
-                    .Select(e => e.ErrorMessage));
-            }
-
+            opinion.UserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            ViewData["TextTitle"] = opinion.Text?.Title;
             return RedirectToAction("Details", "Texts", new { id = opinion.TextId }, "comments");
         }
 
@@ -151,30 +132,38 @@ namespace InfoInfo.Controllers
             return View(opinion);
         }
 
-        // POST: Opinions/Edit/5 – administrator może zmienić wyłącznie treść opinii
+        // POST: Opinions/Edit/5
+        [Authorize(Roles = "admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "admin")]
-        public async Task<IActionResult> Edit(int id, [Bind("OpinionId,Comment")] Opinion opinion)
+        public async Task<IActionResult> Edit(int id, [Bind("OpinionId,Comment,AddedDate,Rating,TextId,UserId")] Opinion opinion)
         {
             if (id != opinion.OpinionId)
             {
                 return NotFound();
             }
 
-            var opinionToUpdate = await _context.Opinions.FindAsync(id);
-            if (opinionToUpdate == null)
-            {
-                return NotFound();
-            }
-
             if (ModelState.IsValid)
             {
-                opinionToUpdate.Comment = opinion.Comment;
-                await _context.SaveChangesAsync();
+                try
+                {
+                    _context.Update(opinion);
+                    await _context.SaveChangesAsync();
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    if (!OpinionExists(opinion.OpinionId))
+                    {
+                        return NotFound();
+                    }
+                    else
+                    {
+                        throw;
+                    }
+                }
                 return RedirectToAction(nameof(Index));
             }
-            return View(opinionToUpdate);
+            return View(opinion);
         }
 
         // GET: Opinions/Delete/5
@@ -189,7 +178,6 @@ namespace InfoInfo.Controllers
             var opinion = await _context.Opinions
                 .Include(o => o.Author)
                 .Include(o => o.Text)
-                .AsNoTracking()
                 .FirstOrDefaultAsync(m => m.OpinionId == id);
             if (opinion == null)
             {
@@ -200,31 +188,24 @@ namespace InfoInfo.Controllers
         }
 
         // POST: Opinions/Delete/5
+        [Authorize(Roles = "admin")]
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "admin")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var opinion = await _context.Opinions.FindAsync(id);
             if (opinion != null)
             {
                 _context.Opinions.Remove(opinion);
-                await _context.SaveChangesAsync();
             }
+
+            await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
 
-        // Autor tekstu może komentować, ale nie może oceniać własnego tekstu
-        private async Task RemoveOwnRatingAsync(Opinion opinion)
+        private bool OpinionExists(int id)
         {
-            var textAuthorId = await _context.Texts
-                .Where(t => t.TextId == opinion.TextId)
-                .Select(t => t.UserId)
-                .FirstOrDefaultAsync();
-            if (textAuthorId != null && textAuthorId == opinion.UserId)
-            {
-                opinion.Rating = null;
-            }
+            return _context.Opinions.Any(e => e.OpinionId == id);
         }
     }
 }
