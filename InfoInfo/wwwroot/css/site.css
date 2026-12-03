@@ -18,11 +18,79 @@ html {
 }
 
 body {
-  margin-bottom: 60px;
+  margin-bottom: 100px;
   font-family: Roboto, Verdana, sans-serif;
   font-weight: 400;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1, h2, h3, h4, h5, h6, .oswald {
   font-family: Oswald, Verdana, 'Segoe UI', serif;
+}
+
+/* Odstęp pomiędzy elementami formularzy (Moduł 4) */
+.interspace div {
+  margin-bottom: 1em;
+}
+
+/* Dane tekstu na stronie szczegółów (Moduł 6) */
+.textDisplay p {
+  font-size: 1.1em;
+  margin-bottom: 4px;
+}
+
+.smaller {
+  font-size: 0.875em;
+}
+
+/* Edytor CKEditor */
+.ck-editor__editable {
+  min-height: 400px !important;
+}
+
+/* Ocena w formie gwiazdek */
+.rating-selector .stars i {
+  display: inline-block;
+  font-size: 1.2rem;
+  margin-right: 0.3rem;
+  cursor: pointer;
+  transition: all 0.5s ease-in-out;
+}
+
+  .rating-selector .stars i:hover {
+    transform: scale(1.2) !important;
+  }
+
+/* Strona główna – sekcja hero (Moduł 7) */
+.back {
+  background: url("../graphic/back.jpg") center no-repeat;
+  background-size: cover;
+  min-height: 420px;
+}
+
+@media (max-width: 599.98px) {
+  .back {
+    min-height: 520px;
+  }
+}
+
+.transparency {
+  background-color: rgba(0,0,0,0.5);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 8px 8px 32px 0 rgba(0, 0, 0, 0.36);
+  border-radius: 20px;
+}
+
+.info-title {
+  font-size: 4rem;
+  font-weight: 700;
+  color: #f0ffff;
+}
+
+.bg-back {
+  background-color: #0D1740;
+}
+
+/* Ikony w formularzach logowania i rejestracji (Moduł 8) */
+.login_icon {
+  font-size: 1.2rem;
 }

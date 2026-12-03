@@ -1,0 +1,79 @@
+@model IEnumerable<InfoInfo.Models.Category>
+
+@{
+    ViewData["Title"] = "Lista kategorii";
+}
+
+<h1 class="text-primary">Lista kategorii</h1>
+
+@if (User.IsInRole("admin"))
+{
+    <p>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Nowa kategoria
+        </a>
+    </p>
+}
+<table class="table">
+    <thead>
+        <tr>
+            <th scope="col">
+                @Html.DisplayNameFor(model => model.Name)
+            </th>
+            <th scope="col">
+                @Html.DisplayNameFor(model => model.Description)
+            </th>
+            <th scope="col">
+                @Html.DisplayNameFor(model => model.Icon)
+            </th>
+            <th scope="col">
+                @Html.DisplayNameFor(model => model.Active)
+            </th>
+            <th scope="col">
+                @Html.DisplayNameFor(model => model.Display)
+            </th>
+            <th scope="col"><span class="visually-hidden">Operacje</span></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Name)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Description)
+            </td>
+            <td>
+                <i class="bi-@item.Icon" aria-hidden="true"></i><br />
+                @Html.DisplayFor(modelItem => item.Icon)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Active)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Display)
+            </td>
+            <td class="text-nowrap">
+                <a class="btn btn-outline-primary rounded-circle my-1" title="Szczegóły" aria-label="Szczegóły kategorii @item.Name"
+                   asp-action="Details" asp-route-id="@item.CategoryId">
+                    <i class="bi bi-eye" aria-hidden="true"></i>
+                </a>
+                @{
+                    if (User.IsInRole("admin"))
+                    {
+                        <a class="btn btn-outline-warning rounded-circle my-1" title="Edycja" aria-label="Edytuj kategorię @item.Name"
+                           asp-action="Edit" asp-route-id="@item.CategoryId">
+                            <i class="bi bi-pen-fill" aria-hidden="true"></i>
+                        </a>
+                        <a class="btn btn-outline-danger rounded-circle my-1" title="Usuwanie" aria-label="Usuń kategorię @item.Name"
+                           asp-action="Delete" asp-route-id="@item.CategoryId">
+                            <i class="bi bi-trash" aria-hidden="true"></i>
+                        </a>
+                    }
+                }
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

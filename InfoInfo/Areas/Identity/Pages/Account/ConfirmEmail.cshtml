@@ -1,0 +1,18 @@
+@page
+@model ConfirmEmailModel
+@{
+    ViewData["Title"] = "Potwierdzenie otrzymania maila rejestracyjnego";
+}
+
+<h1 class="oswald text-primary">@ViewData["Title"]</h1>
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="alert @(Model.Succeeded ? "alert-success" : "alert-danger") alert-dismissible fade show" role="alert">
+        @Model.StatusMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zamknij"></button>
+    </div>
+}
+@if (Model.Succeeded)
+{
+    <a asp-page="./Login" class="btn btn-primary">Przejdź do logowania</a>
+}

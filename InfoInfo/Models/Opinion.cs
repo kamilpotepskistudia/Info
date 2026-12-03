@@ -20,17 +20,20 @@ namespace InfoInfo.Models
         [DisplayFormat(
             DataFormatString = "{0:dd.MM.yyyy HH:mm}",
             ApplyFormatInEditMode = true)]
-        public DateTime AddedDate { get; set; } = DateTime.UtcNow;
+        public DateTime AddedDate { get; set; } = DateTime.Now;
 
+        // Ocena nie jest wymagana – autor tekstu może komentować,
+        // ale nie może oceniać własnego tekstu (Moduł 6).
         [Display(Name = "Ocena tekstu:")]
-        [Range(1, 5, ErrorMessage = "Proszę wybrać ocenę od 1 do 5.")]
+        [Range(0, 5, ErrorMessage = "Proszę wybrać ocenę od 0 do 5.")]
         public Rating? Rating { get; set; }
 
-        // Komentowany tekst – relacja wymagana
+        // Komentowany tekst – relacja wymagana (klucz obcy TextId)
         [Display(Name = "Komentowany tekst:")]
         public int TextId { get; set; }
 
-        public Text Text { get; set; } = null!;
+        [Display(Name = "Tytuł tekstu:")]
+        public Text? Text { get; set; }
 
         // Autor komentarza – relacja opcjonalna
         [Display(Name = "Autor komentarza:")]
@@ -41,6 +44,9 @@ namespace InfoInfo.Models
 
     public enum Rating
     {
+        [Display(Name = "Brak")]
+        Unrated = 0,
+
         [Display(Name = "Nieprzydatny")]
         Useless = 1,
 

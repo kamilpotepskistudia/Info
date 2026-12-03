@@ -1,0 +1,52 @@
+@using System.Reflection
+@using System.ComponentModel.DataAnnotations
+@model InfoInfo.Models.Opinion
+
+@{
+    ViewData["Title"] = "Usuwanie opinii";
+    var rating = Model.Rating ?? Rating.Unrated;
+}
+
+<h1 class="text-primary">Kasowanie opinii</h1>
+<h3 class="text-success">Czy na pewno chcesz usunąć tę opinię?</h3>
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Text!.Title)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Text!.Title)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Author!.FullName)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Author!.FullName)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Comment)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Comment)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.AddedDate)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.AddedDate)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Rating)
+        </dt>
+        <dd class="col-sm-10">
+            @(rating.GetType().GetField(rating.ToString())!.GetCustomAttribute<DisplayAttribute>()!.Name)
+        </dd>
+    </dl>
+
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="OpinionId" />
+        <input type="submit" value="Usuń" class="btn btn-danger" />
+        <a asp-action="Index" class="btn btn-light">Powrót do opinii</a>
+    </form>
+</div>

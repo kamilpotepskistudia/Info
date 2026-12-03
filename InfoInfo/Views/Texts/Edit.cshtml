@@ -1,0 +1,83 @@
+@model InfoInfo.Models.Text
+
+@{
+    ViewData["Title"] = "Edycja tekstu";
+}
+
+<h1 class="oswald text-primary">Edycja</h1>
+@{
+    if (!String.IsNullOrEmpty(ViewBag.ErrorMessage))
+    {
+        <div class="alert alert-danger" role="alert">@ViewBag.ErrorMessage</div>
+    }
+}
+<h4 class="text-success">Tekst</h4>
+<hr />
+<div class="row">
+    <div class="col-md-8 interspace">
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="TextId" />
+            <input type="hidden" asp-for="UserId" value="@ViewBag.Author" />
+            <input type="hidden" asp-for="AddedDate" />
+            <input type="hidden" asp-for="Graphic" />
+            <div class="form-group">
+                <label asp-for="Title" class="control-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Summary" class="control-label"></label>
+                <textarea asp-for="Summary" class="form-control"></textarea>
+                <span asp-validation-for="Summary" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Keywords" class="control-label"></label>
+                <input asp-for="Keywords" class="form-control" />
+                <span asp-validation-for="Keywords" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Content" class="control-label"></label>
+                <textarea id="editor" asp-for="Content" class="form-control"></textarea>
+                <span asp-validation-for="Content" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Graphic" class="control-label"></label><br />
+                <img src="@Url.Content(Model.Graphic != null ? "~/img/mini/" + Model.Graphic : "~/img/mini/brak.jpg")" width="150" alt="Grafika tekstu" />
+                <input type="file" name="picture" id="picture" class="form-control" accept=".jpg,.gif,.png,.webp" />
+                <span asp-validation-for="Graphic" class="text-danger"></span>
+            </div>
+            <div class="form-group form-check">
+                <label class="form-check-label">
+                    <input class="form-check-input" asp-for="Active" /> @Html.DisplayNameFor(model => model.Active)
+                </label>
+            </div>
+            <div class="form-group">
+                <label asp-for="CategoryId" class="control-label"></label>
+                <select asp-for="CategoryId" class="form-control" asp-items="ViewBag.CategoryId"></select>
+                <span asp-validation-for="CategoryId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Zapisz zmiany" class="btn btn-primary" />
+                <a asp-action="Details" asp-route-id="@Model.TextId" class="btn btn-light">Powrót do tekstu</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="~/lib/ckeditor5/ckeditor.min.js"></script>
+    <script src="~/lib/ckeditor5/translations/pl.min.js"></script>
+    <script>
+        ClassicEditor
+            .create(document.querySelector('#editor'), {
+                language: 'pl'
+            })
+            .catch(error => {
+                console.error(error);
+            });
+    </script>
+}

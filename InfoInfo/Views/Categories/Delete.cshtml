@@ -1,0 +1,72 @@
+@model InfoInfo.Models.Category
+
+@{
+    ViewData["Title"] = "Usuwanie kategorii";
+}
+
+<h1 class="text-primary">Usuwanie</h1>
+
+@if (ViewData.ModelState.ErrorCount > 0)
+{
+    <div class="alert alert-danger d-flex align-items-start" role="alert">
+        <i class="bi bi-exclamation-octagon-fill me-3" aria-hidden="true"></i>
+        <div asp-validation-summary="ModelOnly" class="mb-0">
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-warning" role="alert">
+        <i class="bi bi-question-octagon-fill me-3" aria-hidden="true"></i>
+        Czy na pewno chcesz usunąć kategorię <strong>@Model.Name</strong>?
+    </div>
+}
+<div>
+    <h4 class="text-success">Kategoria</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Name)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Name)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Description)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Description)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Icon)
+        </dt>
+        <dd class="col-sm-10">
+            <i class="bi-@Model.Icon" aria-hidden="true" style="font-size:2rem;"></i><br />
+            @Html.DisplayFor(model => model.Icon)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Active)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Active)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Display)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Display)
+        </dd>
+    </dl>
+
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="CategoryId" />
+        @if (ViewData.ModelState.ErrorCount == 0)
+        {
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash-fill me-2" aria-hidden="true"></i>
+                Usuń
+            </button>
+        }
+        <a asp-action="Index" class="btn btn-light">Powrót do listy</a>
+    </form>
+</div>

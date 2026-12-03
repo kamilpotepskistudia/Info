@@ -17,6 +17,16 @@ builder.Services.AddDefaultIdentity<AppUser>(options => options.SignIn.RequireCo
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
 
+// strony Razor (Areas/Identity)
+builder.Services.AddRazorPages();
+
+// zgoda użytkownika na pliki cookie (Moduł 7)
+builder.Services.Configure<CookiePolicyOptions>(options =>
+{
+    options.CheckConsentNeeded = context => true;
+    options.MinimumSameSitePolicy = SameSiteMode.None;
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -34,10 +44,23 @@ else
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
+app.UseCookiePolicy();
+
 app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Przyjazne adresy listy tekstów – od najbardziej szczegółowej trasy do domyślnej
+app.MapControllerRoute(
+    name: "pages",
+    pattern: "Teksty informatyczne/Strona{PageNumber}",
+    defaults: new { controller = "Texts", action = "Index" });
+
+app.MapControllerRoute(
+    name: "texts",
+    pattern: "Teksty informatyczne",
+    defaults: new { controller = "Texts", action = "Index" });
 
 app.MapControllerRoute(
     name: "default",

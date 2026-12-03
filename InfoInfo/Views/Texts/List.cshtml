@@ -1,0 +1,149 @@
+@model IEnumerable<InfoInfo.Models.Text>
+
+@{
+    ViewData["Title"] = "Lista tekstów";
+}
+
+<h1 class="text-primary">Teksty</h1>
+
+<table class="table" id="teksty">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Title)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Summary)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Content)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Graphic)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Active)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.AddedDate)
+            </th>
+            <th>
+                Kategoria:
+            </th>
+            <th>
+                Autor:
+            </th>
+            <th width="10%"></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Title)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Summary)
+            </td>
+            <td>
+                @if (item.Content.Length <= 75)
+                {
+                    @Html.DisplayFor(modelItem => item.Content)
+                }
+                else
+                {
+                    @(item.Content.Substring(0, 75) + "...")
+                }
+            </td>
+            <td>
+                <img src="@Url.Content(String.IsNullOrEmpty(item.Graphic) ? "~/img/mini/brak.jpg" : "~/img/mini/" + item.Graphic)"
+                     width="150" alt="@item.Category?.Name" />
+            </td>
+            <td>
+                @(item.Active == true ? "Tak" : "Nie")
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.AddedDate)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Category!.Name)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Author!.FullName)
+            </td>
+            <td class="text-nowrap">
+                <a class="btn btn-outline-primary rounded-circle my-1" title="Szczegóły" asp-action="Details" asp-route-id="@item.TextId"><i class="bi-eye" aria-label="Treść tekstu"></i></a>
+                <a class="btn btn-outline-info rounded-circle my-1" title="Opinie" asp-controller="Opinions" asp-action="Index" asp-route-id="@item.TextId"><i class="bi-chat-left-text" aria-label="Opinie o tekście"></i></a>
+                <a class="btn btn-outline-warning rounded-circle my-1" title="Edycja" asp-action="Edit" asp-route-id="@item.TextId"><i class="bi-pen-fill" aria-label="Edycja tekstu"></i></a>
+                <a class="btn btn-outline-danger rounded-circle my-1" title="Usuwanie" asp-action="Delete" asp-route-id="@item.TextId"><i class="bi-trash" aria-label="Usuwanie tekstu"></i></a>
+            </td>
+        </tr>
+}
+    </tbody>
+    <tfoot>
+        <tr>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+        </tr>
+    </tfoot>
+</table>
+
+@section Scripts {
+    <script src="https://cdn.datatables.net/v/bs5/dt-2.1.8/datatables.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#teksty').DataTable({
+                language: {
+                    "decimal": "",
+                    "emptyTable": "Brak danych do wyświetlenia",
+                    "info": "Pozycje od _START_ do _END_ z _TOTAL_ rekordów",
+                    "infoEmpty": "Pozycji 0 z 0 dostępnych",
+                    "infoFiltered": "(filtrowanie z _MAX_ dostępnych pozycji)",
+                    "infoPostFix": "",
+                    "thousands": " ",
+                    "lengthMenu": "Pokaż _MENU_ pozycji",
+                    "loadingRecords": "Ładowanie...",
+                    "processing": "Przetwarzanie...",
+                    "search": "Wyszukaj:",
+                    "zeroRecords": "Nie znaleziono danych",
+                    "paginate": {
+                        "first": "Pierwsza",
+                        "last": "Ostatnia",
+                        "next": "Następna",
+                        "previous": "Poprzednia"
+                    },
+                    "aria": {
+                        "sortAscending": ": sortuje kolumnę rosnąco",
+                        "sortDescending": ": sortuje kolumnę malejąco"
+                    }
+                },
+                initComplete: function () {
+                    this.api().columns().every(function () {
+                        var column = this;
+                        var header = $(column.header()).text().trim();
+                        // Pomijanie kolumny z grafiką i kolumny z przyciskami
+                        if (header === 'Grafika do tekstu:' || header === '') {
+                            return;
+                        }
+                        // Standardowe pole tekstowe dla pozostałych kolumn
+                        var select = $('<input type="text" class="form-control"/>')
+                            .attr('placeholder', header)
+                            .appendTo($(column.footer()).empty())
+                            .on('keyup change clear', function () {
+                                if (column.search() !== this.value) {
+                                    column.search(this.value).draw();
+                                }
+                            });
+                    });
+                }
+            });
+        });
+    </script>
+}
