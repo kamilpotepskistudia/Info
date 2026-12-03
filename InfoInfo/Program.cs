@@ -29,7 +29,7 @@ builder.Services.Configure<CookiePolicyOptions>(options =>
 
 // Ciasteczko TempData przenosi tylko komunikaty po przekierowaniu (np. "Twój profil
 // został uaktualniony"), więc jest niezbędne i działa także przed wyrażeniem zgody.
-builder.Services.Configure<Microsoft.AspNetCore.Mvc.ViewFeatures.CookieTempDataProviderOptions>(options =>
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.CookieTempDataProviderOptions>(options =>
 {
     options.Cookie.IsEssential = true;
 });
