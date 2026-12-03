@@ -94,3 +94,17 @@ h1, h2, h3, h4, h5, h6, .oswald {
 .login_icon {
   font-size: 1.2rem;
 }
+
+/* Pole "form-floating" wewnątrz "input-group" (wsparcie dodane w Bootstrap 5.2,
+   projekt korzysta z Bootstrap 5.1) – pola logowania na całą szerokość */
+.input-group > .form-floating {
+  position: relative;
+  flex: 1 1 auto;
+  width: 1%;
+  min-width: 0;
+}
+
+  .input-group > .form-floating > .form-control {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
